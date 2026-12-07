@@ -77,8 +77,8 @@ jobs:
           $msi = (Get-ChildItem dist/*.msi | Select-Object -First 1).FullName
           $p = Start-Process msiexec.exe -ArgumentList '/i', "`"$msi`"", '/qn', '/l*v', 'install.log' -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 60; throw "msiexec /i exited $($p.ExitCode)" }
-          $dir = Join-Path $env:ProgramFiles 'VectorCraft'
-          foreach ($exe in 'vectorcraft.exe', 'vectorcraft-cli.exe') {
+          $dir = Join-Path $env:ProgramFiles 'VectorSmart'
+          foreach ($exe in 'vectorsmart.exe', 'vectorsmart-cli.exe') {
             $path = Join-Path $dir $exe
             if (-not (Test-Path $path)) { throw "$exe not installed in $dir" }
             $bytes = [System.IO.File]::ReadAllBytes($path)
@@ -87,11 +87,11 @@ jobs:
             Write-Output "ok $path (ARM64)"
           }
           # The installed CLI runs natively on ARM64.
-          $cli = Join-Path $dir 'vectorcraft-cli.exe'
+          $cli = Join-Path $dir 'vectorsmart-cli.exe'
           $out = & $cli --version 2>&1 | Out-String
           if ($LASTEXITCODE -ne 0) { Write-Output $out; throw "vectorcraft-cli --version exited $LASTEXITCODE" }
           Write-Output "ok vectorcraft-cli --version: $($out.Trim())"
           $p = Start-Process msiexec.exe -ArgumentList '/x', "`"$msi`"", '/qn' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "msiexec /x exited $($p.ExitCode)" }
-          if (Test-Path (Join-Path $dir 'vectorcraft.exe')) { throw 'uninstall left vectorcraft.exe behind' }
+          if (Test-Path (Join-Path $dir 'vectorsmart.exe')) { throw 'uninstall left vectorsmart.exe behind' }
           Write-Output 'ok uninstalled'
